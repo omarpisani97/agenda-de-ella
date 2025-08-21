@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Agenda</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #fff0f0;
+            font-family: 'Courier New', monospace;
+            color: #333;
+            height: 100vh;
+            background-image: url('https://www.transparenttextures.com/patterns/fabric-of-squares.png');
+            background-attachment: fixed;
+            line-height: 1.6;
+        }
+
+        /* Cabecera */
+        header {
+            text-align: center;
+            padding: 20px;
+            background: #8b0000;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.4em;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        /* Menú */
+        nav {
+            background: #b71c1c;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            font-size: 1.1em;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        nav a:hover {
+            background: #d32f2f;
+        }
+
+        /* Contenido */
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Solapas */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #ffebee;
+            border: 1px solid #ec407a;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #d81b60;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: #fff;
+            border: 1px solid #e91e63;
+            border-radius: 8px;
+            min-height: 400px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Formulario */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #8b0000;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ec407a;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #d81b60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #c2185b;
+        }
+
+        /* Lista de eventos */
+        .event-list {
+            list-style: none;
+        }
+
+        .event-item {
+            padding: 14px;
+            margin-bottom: 10px;
+            border-left: 6px solid #d81b60;
+            background: #ffcdd2;
+            border-radius: 0 8px 8px 0;
+            font-size: 1.1em;
+            position: relative;
+        }
+
+        .event-item .delete {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            background: #b71c1c;
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 0.9em;
+            cursor: pointer;
+        }
+
+        /* Etiquetas de colores */
+        .color-tag {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        /* Registro diario */
+        .mood-grid, .habit-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .mood-day, .habit-day {
+            padding: 15px 10px;
+            text-align: center;
+            background: #ffebee;
+            border: 1px solid #ec407a;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .mood-day.selected, .habit-day.selected {
+            background: #d81b60;
+            color: white;
+        }
+
+        /* Tareas rápidas */
+        .task-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f8bbd0;
+            border-left: 4px solid #8b0000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task-item.completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        /* Nota final */
+        .note {
+            text-align: center;
+            margin-top: 40px;
+            font-style: italic;
+            color: #8b0000;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <!-- Cabecera -->
+    <header>
+        <h1>❤️ Mi Agenda</h1>
+        <p>Organiza tu vida con amor y claridad</p>
+    </header>
+
+    <!-- Menú -->
+    <nav>
+        <a href="#daily" onclick="showTab('daily')">Diario</a>
+        <a href="#weekly" onclick="showTab('weekly')">Semanal</a>
+        <a href="#monthly" onclick="showTab('monthly')">Mensual</a>
+        <a href="#tasks" onclick="showTab('tasks')">Tareas</a>
+        <a href="#colors" onclick="showTab('colors')">Colores</a>
+    </nav>
+
+    <!-- Contenido -->
+    <div class="container">
+        <!-- Diario -->
+        <div id="daily" class="tab-content active">
+            <h2>📅 Añadir Evento</h2>
+            <div class="form-group">
+                <label>Nombre</label>
+                <input type="text" id="eventName" placeholder="Ej: Clase de yoga">
+            </div>
+            <div class="form-group">
+                <label>Fecha y Hora (con segundos)</label>
+                <input type="datetime-local" id="eventTime">
+            </div>
+            <div class="form-group">
+                <label>Etiqueta</label>
+                <select id="eventTag"></select>
+            </div>
+            <div class="form-group">
+                <label>Repetir</label>
+                <select id="eventRepeat">
+                    <option value="no">No repetir</option>
+                    <option value="daily">Todos los días</option>
+                    <option value="weekly">Cada semana</option>
+                    <option value="monthly">Cada mes</option>
+                    <option value="yearly">Cada año</option>
+                </select>
+            </div>
+            <button onclick="addEvent()">➕ Añadir Evento</button>
+
+            <h2>⏰ Eventos del día</h2>
+            <ul id="eventList" class="event-list"></ul>
+        </div>
+
+        <!-- Semanal -->
+        <div id="weekly" class="tab-content">
+            <h2>🌡️ ¿Cómo estuvo tu semana?</h2>
+            <div class="mood-grid">
+                <div class="mood-day" onclick="toggleSelect(this)">Lun</div>
+                <div class="mood-day" onclick="toggleSelect(this)">Mar</div>
+                <div class="mood-day" onclick="toggleSelect(this)">Mié</div>
+                <div class="mood-day" onclick="toggleSelect(this)">Jue</div>
+                <div class="mood-day" onclick="toggleSelect(this)">Vie</div>
+                <div class="mood-day" onclick="toggleSelect(this)">Sáb</div>
+                <div class="mood-day" onclick="toggleSelect(this)">Dom</div>
+            </div>
+
+            <h2>💧 ¿Tomaste agua hoy?</h2>
+            <div class="habit-grid">
+                <div class="habit-day" onclick="toggleSelect(this)">Lun</div>
+                <div class="habit-day" onclick="toggleSelect(this)">Mar</div>
+                <div class="habit-day" onclick="toggleSelect(this)">Mié</div>
+                <div class="habit-day" onclick="toggleSelect(this)">Jue</div>
+                <div class="habit-day" onclick="toggleSelect(this)">Vie</div>
+                <div class="habit-day" onclick="toggleSelect(this)">Sáb</div>
+                <div class="habit-day" onclick="toggleSelect(this)">Dom</div>
+            </div>
+        </div>
+
+        <!-- Mensual -->
+        <div id="monthly" class="tab-content">
+            <h2>📅 Calendario Mensual</h2>
+            <p>Próximamente: vista de calendario con eventos.</p>
+        </div>
+
+        <!-- Tareas -->
+        <div id="tasks" class="tab-content">
+            <h2>✅ Lista de Tareas Rápidas</h2>
+            <div class="form-group">
+                <input type="text" id="taskInput" placeholder="Añadir tarea...">
+                <button onclick="addTask()">➕</button>
+            </div>
+            <ul id="taskList"></ul>
+        </div>
+
+        <!-- Colores -->
+        <div id="colors" class="tab-content">
+            <h2>🎨 Etiquetas y Colores</h2>
+            <div class="form-group">
+                <input type="text" id="tagName" placeholder="Nombre de la etiqueta (ej: Trabajo)">
+            </div>
+            <div class="form-group">
+                <input type="color" id="tagColor" value="#d81b60">
+            </div>
+            <button onclick="addTag()">➕ Añadir Etiqueta</button>
+            <h3>Tus Etiquetas</h3>
+            <ul id="tagList"></ul>
+        </div>
+    </div>
+
+    <!-- Nota final -->
+    <div class="note">
+        <p>— Hecho con amor por O —</p>
+    </div>
+
+    <script>
+        // === Etiquetas ===
+        let tags = JSON.parse(localStorage.getItem('agendaTags')) || [
+            { name: 'Trabajo', color: '#1976d2' },
+            { name: 'Salud', color: '#388e3c' },
+            { name: 'Personal', color: '#f57c00' },
+            { name: 'Amor', color: '#e91e63' }
+        ];
+
+        function saveTags() {
+            localStorage.setItem('agendaTags', JSON.stringify(tags));
+            loadTags();
+            updateTagSelect();
+        }
+
+        function loadTags() {
+            const tagList = document.getElementById('tagList');
+            tagList.innerHTML = '';
+            tags.forEach((tag, i) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span class="color-tag" style="background:${tag.color}"></span>
+                    ${tag.name}
+                    <button onclick="deleteTag(${i})" style="margin-left:10px;color:red">🗑️</button>
+                `;
+                tagList.appendChild(li);
+            });
+        }
+
+        function updateTagSelect() {
+            const select = document.getElementById('eventTag');
+            select.innerHTML = '';
+            tags.forEach(tag => {
+                const opt = document.createElement('option');
+                opt.value = tag.color;
+                opt.textContent = tag.name;
+                select.appendChild(opt);
+            });
+        }
+
+        function addTag() {
+            const name = document.getElementById('tagName').value.trim();
+            const color = document.getElementById('tagColor').value;
+            if (name && color) {
+                tags.push({ name, color });
+                document.getElementById('tagName').value = '';
+                saveTags();
+            }
+        }
+
+        function deleteTag(index) {
+            tags.splice(index, 1);
+            saveTags();
+        }
+
+        // === Eventos ===
+        let events = JSON.parse(localStorage.getItem('agendaEvents')) || [];
+
+        function saveEvents() {
+            localStorage.setItem('agendaEvents', JSON.stringify(events));
+            loadEvents();
+        }
+
+        function loadEvents() {
+            const now = new Date();
+            const eventList = document.getElementById('eventList');
+            eventList.innerHTML = '';
+
+            events
+                .map(e => ({ ...e, time: new Date(e.time) }))
+                .filter(e => e.time >= now)
+                .sort((a, b) => a.time - b.time)
+                .forEach((event, index) => {
+                    const li = document.createElement('li');
+                    li.className = 'event-item';
+                    const timeStr = event.time.toLocaleTimeString('es-ES', {
+                        hour: '2-digit', minute: '2-digit', second: '2-digit'
+                    });
+                    const dateStr = event.time.toLocaleDateString('es-ES');
+
+                    li.innerHTML = `
+                        <strong>${timeStr} - ${dateStr}</strong> 
+                        <span class="color-tag" style="background:${event.tagColor}"></span> ${event.name}
+                        <button class="delete" onclick="deleteEvent(${index})">×</button>
+                    `;
+                    eventList.appendChild(li);
+                });
+        }
+
+        function addEvent() {
+            const name = document.getElementById('eventName').value.trim();
+            const time = document.getElementById('eventTime').value;
+            const tagColor = document.getElementById('eventTag').value;
+            const repeat = document.getElementById('eventRepeat').value;
+
+            if (!name || !time) {
+                alert('Completa todos los campos');
+                return;
+            }
+
+            events.push({ name, time, tagColor, repeat });
+            saveEvents();
+
+            document.getElementById('eventName').value = '';
+            document.getElementById('eventTime').value = '';
+        }
+
+        function deleteEvent(index) {
+            events.splice(index, 1);
+            saveEvents();
+        }
+
+        // === Tareas ===
+        let tasks = JSON.parse(localStorage.getItem('agendaTasks')) || [];
+
+        function saveTasks() {
+            localStorage.setItem('agendaTasks', JSON.stringify(tasks));
+            loadTasks();
+        }
+
+        function loadTasks() {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = '';
+            tasks.forEach((task, i) => {
+                const li = document.createElement('li');
+                li.className = 'task-item' + (task.completed ? ' completed' : '');
+                li.innerHTML = `
+                    ${task.text}
+                    <button onclick="toggleTask(${i})">${task.completed ? '↩️' : '✅'}</button>
+                `;
+                taskList.appendChild(li);
+            });
+        }
+
+        function addTask() {
+            const text = document.getElementById('taskInput').value.trim();
+            if (text) {
+                tasks.push({ text, completed: false });
+                saveTasks();
+                document.getElementById('taskInput').value = '';
+            }
+        }
+
+        function toggleTask(index) {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+        }
+
+        // === Interfaz ===
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            if (tabName === 'daily') loadEvents();
+            if (tabName === 'tasks') loadTasks();
+            if (tabName === 'colors') loadTags();
+        }
+
+        function toggleSelect(el) {
+            el.classList.toggle('selected');
+        }
+
+        // Inicializar
+        window.onload = function () {
+            loadTags();
+            updateTagSelect();
+            loadEvents();
+            loadTasks();
+        };
+
+        // Enter en tareas
+        document.getElementById('taskInput').addEventListener('keypress', e => {
+            if (e.key === 'Enter') addTask();
+        });
+    </script>
+</body>
+</html>
